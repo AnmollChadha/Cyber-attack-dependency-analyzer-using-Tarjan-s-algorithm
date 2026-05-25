@@ -1,0 +1,360 @@
+/* ============================================================
+   MINI PROJECT
+   TITLE : Cyber Attack Dependency Analyzer
+   ALGORITHM : Tarjan's Algorithm
+   LANGUAGE : C
+   ============================================================ */
+
+#include <stdio.h>
+#include <stdlib.h>
+#include <string.h>
+
+#define MAX 100
+
+/* ============================================================
+   GLOBAL VARIABLES
+   ============================================================ */
+
+int graph[MAX][MAX];
+
+char systems[MAX][50];
+
+int disc[MAX];
+int low[MAX];
+int visited[MAX];
+int inStack[MAX];
+
+int stack[MAX];
+
+int top = -1;
+
+int timer = 0;
+
+int vertices;
+int edges;
+
+int totalSCC = 0;
+
+/* ============================================================
+   FUNCTION TO PUSH NODE INTO STACK
+   ============================================================ */
+
+void push(int node)
+{
+    stack[++top] = node;
+
+    inStack[node] = 1;
+}
+
+/* ============================================================
+   FUNCTION TO POP NODE FROM STACK
+   ============================================================ */
+
+int pop()
+{
+    int node = stack[top--];
+
+    inStack[node] = 0;
+
+    return node;
+}
+
+/* ============================================================
+   FUNCTION TO CREATE GRAPH
+   ============================================================ */
+
+void createGraph()
+{
+    printf("\nEnter number of systems: ");
+
+    scanf("%d", &vertices);
+
+    printf("\nEnter system names:\n");
+
+    for(int i = 0; i < vertices; i++)
+    {
+        printf("System %d: ", i);
+
+        scanf("%s", systems[i]);
+    }
+
+    printf("\nEnter number of connections: ");
+
+    scanf("%d", &edges);
+
+    printf("\nEnter directed edges:\n");
+
+    for(int i = 0; i < edges; i++)
+    {
+        int u, v;
+
+        printf("Connection %d: ", i + 1);
+
+        scanf("%d %d", &u, &v);
+
+        graph[u][v] = 1;
+    }
+
+    printf("\nGraph created successfully!\n");
+}
+
+/* ============================================================
+   FUNCTION TO DISPLAY GRAPH
+   ============================================================ */
+
+void displayGraph()
+{
+    printf("\n========== NETWORK GRAPH ==========\n");
+
+    for(int i = 0; i < vertices; i++)
+    {
+        printf("%s -> ", systems[i]);
+
+        for(int j = 0; j < vertices; j++)
+        {
+            if(graph[i][j])
+            {
+                printf("%s ", systems[j]);
+            }
+        }
+
+        printf("\n");
+    }
+}
+
+/* ============================================================
+   FUNCTION FOR RISK ANALYSIS
+   ============================================================ */
+
+void riskAnalysis(int size)
+{
+    if(size >= 4)
+    {
+        printf("Risk Level : HIGH\n");
+    }
+
+    else if(size >= 2)
+    {
+        printf("Risk Level : MEDIUM\n");
+    }
+
+    else
+    {
+        printf("Risk Level : LOW\n");
+    }
+}
+
+/* ============================================================
+   TARJAN DFS FUNCTION
+   ============================================================ */
+
+void tarjanDFS(int u)
+{
+    visited[u] = 1;
+
+    disc[u] = low[u] = ++timer;
+
+    push(u);
+
+    for(int v = 0; v < vertices; v++)
+    {
+        if(graph[u][v])
+        {
+            if(!visited[v])
+            {
+                tarjanDFS(v);
+
+                if(low[v] < low[u])
+                {
+                    low[u] = low[v];
+                }
+            }
+
+            else if(inStack[v])
+            {
+                if(disc[v] < low[u])
+                {
+                    low[u] = disc[v];
+                }
+            }
+        }
+    }
+
+    if(low[u] == disc[u])
+    {
+        int node;
+
+        int size = 0;
+
+        totalSCC++;
+
+        printf("\n====================================\n");
+
+        printf("Strongly Connected Component %d\n",
+               totalSCC);
+
+        printf("------------------------------------\n");
+
+        do
+        {
+            node = pop();
+
+            printf("%s\n", systems[node]);
+
+            size++;
+
+        } while(node != u);
+
+        printf("------------------------------------\n");
+
+        riskAnalysis(size);
+    }
+}
+
+/* ============================================================
+   FUNCTION TO FIND SCCs
+   ============================================================ */
+
+void findSCC()
+{
+    for(int i = 0; i < vertices; i++)
+    {
+        if(!visited[i])
+        {
+            tarjanDFS(i);
+        }
+    }
+
+    printf("\n====================================\n");
+
+    printf("Total SCCs found: %d\n", totalSCC);
+}
+
+/* ============================================================
+   FUNCTION TO SIMULATE ATTACK
+   ============================================================ */
+
+void simulateAttack()
+{
+    int node;
+
+    printf("\n========== ATTACK SIMULATION ==========\n");
+
+    for(int i = 0; i < vertices; i++)
+    {
+        printf("%d -> %s\n", i, systems[i]);
+    }
+
+    printf("\nSelect node to attack: ");
+
+    scanf("%d", &node);
+
+    printf("\nATTACK INITIATED ON : %s\n",
+           systems[node]);
+
+    printf("\nAffected Systems:\n");
+
+    for(int i = 0; i < vertices; i++)
+    {
+        if(graph[node][i])
+        {
+            printf("%s\n", systems[i]);
+        }
+    }
+
+    printf("\nAttack propagation analysis completed.\n");
+}
+
+/* ============================================================
+   FUNCTION TO GENERATE REPORT
+   ============================================================ */
+
+void generateReport()
+{
+    printf("\n====================================\n");
+
+    printf("NETWORK SECURITY REPORT\n");
+
+    printf("====================================\n");
+
+    printf("Total Systems      : %d\n", vertices);
+
+    printf("Total Connections  : %d\n", edges);
+
+    printf("Total SCCs Found   : %d\n", totalSCC);
+
+    printf("Algorithm Used     : Tarjan Algorithm\n");
+
+    printf("====================================\n");
+}
+
+/* ============================================================
+   MAIN FUNCTION
+   ============================================================ */
+
+int main()
+{
+    int choice;
+
+    while(1)
+    {
+        printf("\n====================================\n");
+
+        printf("CYBER ATTACK DEPENDENCY ANALYZER\n");
+
+        printf("====================================\n");
+
+        printf("1. Create Graph\n");
+        printf("2. Display Graph\n");
+        printf("3. Detect SCCs\n");
+        printf("4. Simulate Attack\n");
+        printf("5. Generate Report\n");
+        printf("6. Exit\n");
+
+        printf("\nEnter choice: ");
+
+        scanf("%d", &choice);
+
+        switch(choice)
+        {
+            case 1:
+
+                createGraph();
+                break;
+
+            case 2:
+
+                displayGraph();
+                break;
+
+            case 3:
+
+                printf("\nRunning Tarjan Algorithm...\n");
+
+                findSCC();
+                break;
+
+            case 4:
+
+                simulateAttack();
+                break;
+
+            case 5:
+
+                generateReport();
+                break;
+
+            case 6:
+
+                printf("\nProgram Exited.\n");
+
+                exit(0);
+
+            default:
+
+                printf("\nInvalid Choice.\n");
+        }
+    }
+
+    return 0;
+}
